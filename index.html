@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ ENEM 2026 - Planilha Pro (Dark Mode)</title>
+
+    <!-- ========================================== -->
+    <!-- CSS (ESTILOS)                              -->
+    <!-- ========================================== -->
+    <style>
+        /* ----- RESET E BASE (DARK MODE) ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0A0D14;
+            color: #E6EDF3;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background 0.1s;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1A1F2B;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3B82F6;
+            border-radius: 10px;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(16, 20, 32, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 32px;
+            padding: 28px 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        /* ----- HEADER E STATS ----- */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60A5FA, #A78BFA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+        .header-left p {
+            color: #94A3B8;
+            font-size: 14px;
+            font-weight: 400;
+            margin-top: 4px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 25px;
+            background: #131823;
+            padding: 10px 24px;
+            border-radius: 60px;
+            border: 1px solid #2D3748;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-item .number {
+            font-weight: 700;
+            font-size: 20px;
+            display: block;
+            line-height: 1.2;
+        }
+        .stat-item .label {
+            font-size: 11px;
+            color: #94A3B8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stat-item .number.done {
+            color: #4ADE80;
+        }
+        .stat-item .number.total {
+            color: #60A5FA;
+        }
+        .stat-item .number.percent {
+            color: #FBBF24;
+        }
+
+        /* ----- PROGRESS BAR ----- */
+        .progress-wrapper {
+            width: 100%;
+            margin-top: 8px;
+            margin-bottom: 28px;
+            background: #1A1F2B;
+            border-radius: 40px;
+            height: 8px;
+            overflow: hidden;
+            border: 1px solid #2D3748;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4ADE80, #22D3EE, #A78BFA);
+            border-radius: 40px;
+            transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(74, 222, 128, 0.2);
+        }
+
+        /* ----- TABELA ----- */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 20px;
+            border: 1px solid #1E2837;
+        }
+
+        .planilha {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 950px;
+            background: #11171F;
+        }
+
+        .planilha th {
+            padding: 14px 10px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #2D3748;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #0A0D14;
+        }
+
+        .planilha td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #1E2837;
+            vertical-align: middle;
+            line-height: 1.4;
+        }
+
+        /* Colunas de Horário e Pomo */
+        .col-hora {
+            text-align: center;
+            font-weight: 600;
+            color: #CBD5E1;
+            font-size: 12px;
+            white-space: nowrap;
+            width: 90px;
+            background: #0F151E;
+        }
+        .col-hora .check-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .col-hora input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #3B82F6;
+            cursor: pointer;
+            filter: drop-shadow(0 0 4px rgba(59, 130, 246, 0.2));
+            transition: transform 0.1s ease;
+        }
+        .col-hora input[type="checkbox"]:hover {
+            transform: scale(1.15);
+        }
+
+        .col-pomodoro {
+            text-align: center;
+            font-weight: 600;
+            font-size: 11px;
+            color: #94A3B8;
+            width: 60px;
+            background: #0F151E;
+        }
+        .col-pomodoro .badge {
+            background: #1E293B;
+            padding: 4px 8px;
+            border-radius: 30px;
+            display: inline-block;
+            border: 1px solid #334155;
+        }
+
+        /* Cores psicológicas dos dias (bordas esquerdas) */
+        .dia-segunda {
+            background: rgba(0, 212, 255, 0.05);
+            border-left: 3px solid #00D4FF;
+        }
+        .dia-terca {
+            background: rgba(255, 110, 199, 0.05);
+            border-left: 3px solid #FF6EC7;
+        }
+        .dia-quarta {
+            background: rgba(255, 184, 0, 0.05);
+            border-left: 3px solid #FFB800;
+        }
+        .dia-quinta {
+            background: rgba(255, 107, 107, 0.05);
+            border-left: 3px solid #FF6B6B;
+        }
+        .dia-sexta {
+            background: rgba(81, 207, 102, 0.05);
+            border-left: 3px solid #51CF66;
+        }
+
+        .pausa-row {
+            background: rgba(138, 153, 180, 0.06);
+        }
+        .pausa-row .col-hora {
+            background: #131A24;
+        }
+        .pausa-text {
+            color: #8A99B4;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        .task-content .materia {
+            font-weight: 700;
+            font-size: 13px;
+            color: #F1F5F9;
+            display: block;
+        }
+        .task-content .detalhe {
+            font-size: 11.5px;
+            color: #CBD5E1;
+            opacity: 0.85;
+            display: block;
+        }
+        .task-content .detalhe strong {
+            color: #E6EDF3;
+            font-weight: 600;
+        }
+
+        /* Checked style */
+        .task-checked .task-content .materia {
+            opacity: 0.5;
+            text-decoration: line-through 1px #4ADE80;
+        }
+        .task-checked .task-content .detalhe {
+            opacity: 0.4;
+            text-decoration: line-through 1px #4ADE80;
+        }
+
+        /* ----- LEGENDA ----- */
+        .legend {
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 30px;
+            background: #11171F;
+            padding: 16px 22px;
+            border-radius: 40px;
+            border: 1px solid #1E2837;
+            justify-content: center;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #CBD5E1;
+        }
+        .legend-item .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 6px;
+        }
+
+        /* ----- FLOATING POMODORO (melhorado) ----- */
+        .pomo-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #131823;
+            backdrop-filter: blur(16px);
+            border: 1px solid #2D3748;
+            border-radius: 28px;
+            padding: 20px 24px;
+            width: 230px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+            z-index: 999;
+            transition: transform 0.2s ease, border-color 0.2s;
+        }
+        .pomo-float:hover {
+            transform: scale(1.02);
+            border-color: #3B82F6;
+        }
+        .pomo-float .timer-display {
+            font-size: 38px;
+            font-weight: 700;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 2px;
+            color: #F1F5F9;
+            background: #0B0E14;
+            padding: 8px 0;
+            border-radius: 60px;
+            margin-bottom: 12px;
+            border: 1px solid #1E293B;
+            transition: color 0.3s;
+        }
+        .pomo-float .timer-display.warning {
+            color: #F87171;
+            animation: pulse 0.8s infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .pomo-controls {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .pomo-controls button {
+            background: #1E293B;
+            border: 1px solid #334155;
+            color: #E6EDF3;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .pomo-controls button:hover {
+            background: #3B82F6;
+            border-color: #60A5FA;
+            color: white;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+        .pomo-controls button:active {
+            transform: scale(0.95);
+        }
+        .pomo-controls .btn-danger:hover {
+            background: #EF4444;
+            border-color: #F87171;
+        }
+        .pomo-label {
+            text-align: center;
+            font-size: 10px;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        /* Responsivo */
+        @media (max-width: 700px) {
+            .container {
+                padding: 16px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            .stats {
+                justify-content: space-around;
+                padding: 12px;
+            }
+            .pomo-float {
+                width: 180px;
+                padding: 16px;
+                bottom: 15px;
+                right: 15px;
+            }
+            .pomo-float .timer-display {
+                font-size: 28px;
+            }
+            .planilha {
+                font-size: 11px;
+                min-width: 700px;
+            }
+            .col-hora {
+                width: 70px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========================================== -->
+    <!-- HTML (ESTRUTURA)                           -->
+    <!-- ========================================== -->
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <h1>⚡ ENEM 2026 · Plano de Batalha</h1>
+                <p>🧠 Clique nos ✅ para marcar o progresso · Dados salvos automaticamente</p>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="number total" id="totalTasks">0</span>
+                    <span class="label">Total</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number done" id="doneTasks">0</span>
+                    <span class="label">Concluídas</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number percent" id="percentTasks">0%</span>
+                    <span class="label">Rendimento</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROGRESS BAR -->
+        <div class="progress-wrapper">
+            <div class="progress-bar" id="progressBar" style="width:0%;"></div>
+        </div>
+
+        <!-- TABELA -->
+        <div class="table-responsive">
+            <table class="planilha" id="tabelaPrincipal">
+                <thead>
+                    <tr>
+                        <th style="width:90px; background:#0A0D14;">⏰ Horário</th>
+                        <th style="width:60px; background:#0A0D14;">Pomo</th>
+                        <th style="background:#0A0D14; color:#00D4FF;">Segunda <br><span style="font-weight:400;font-size:10px;color:#94A3B8;">Física · Química</span></th>
+                        <th style="background:#0A0D14; color:#FF6EC7;">Terça <br><span style="font-weight:400;font-size:10px;color:#94A3B8;">Redação · Port.</span></th>
+                        <th style="background:#0A0D14; color:#FFB800;">Quarta <br><span style="font-weight:400;font-size:10px;color:#94A3B8;">Matemática</span></th>
+                        <th style="background:#0A0D14; color:#FF6B6B;">Quinta <br><span style="font-weight:400;font-size:10px;color:#94A3B8;">Hist. · Geog.</span></th>
+                        <th style="background:#0A0D14; color:#51CF66;">Sexta <br><span style="font-weight:400;font-size:10px;color:#94A3B8;">Biologia</span></th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Renderizado pelo JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- LEGENDA -->
+        <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:#00D4FF;"></span> Seg (Exatas)</span>
+            <span class="legend-item"><span class="dot" style="background:#FF6EC7;"></span> Ter (Linguagens)</span>
+            <span class="legend-item"><span class="dot" style="background:#FFB800;"></span> Qua (Matemática)</span>
+            <span class="legend-item"><span class="dot" style="background:#FF6B6B;"></span> Qui (Humanas)</span>
+            <span class="legend-item"><span class="dot" style="background:#51CF66;"></span> Sex (Biologia)</span>
+            <span class="legend-item"><span class="dot" style="background:#8A99B4;"></span> Pausas</span>
+            <span class="legend-item">✅ <span style="color:#4ADE80;">Salva automaticamente</span></span>
+        </div>
+    </div>
+
+    <!-- FLOATING POMODORO -->
+    <div class="pomo-float" id="pomoWidget">
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="pomo-controls">
+            <button id="pomoStart">▶ Iniciar</button>
+            <button id="pomoPause">⏸ Pausar</button>
+            <button id="pomoReset" class="btn-danger">↺ Reset</button>
+        </div>
+        <div class="pomo-label">⏳ Foco total (Pomodoro 25min)</div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT (LÓGICA)                        -->
+    <!-- ========================================== -->
+    <script>
+        (function() {
+            'use strict';
+
+            // =========================================================
+            // 1. DADOS DA PLANILHA
+            // =========================================================
+            const scheduleData = [
+                // P1
+                {
+                    hora: '08:00-08:25',
+                    pomo: 'P1',
+                    isPausa: false,
+                    conteudo: [
+                        '<span class="materia">Cinemática + Leis de Newton</span><span class="detalhe">Resumir fórmulas + 3 exercícios básicos.</span>',
+                        '<span class="materia">Estrutura Redação ENEM</span><span class="detalhe">5 parágrafos (Tese, 2 Desenv., Conclusão).</span>',
+                        '<span class="materia">Funções (1º/2º) + Gráficos</span><span class="detalhe">Vértice, raízes, interseções.</span>',
+                        '<span class="materia">Brasil Colônia</span><span class="detalhe">Ciclo do Açúcar/Ouro & revoltas.</span>',
+                        '<span class="materia">Ecologia + Evolução</span><span class="detalhe">Relações ecológicas e Darwin.</span>'
+                    ]
+                },
+                // Pausa curta
+                {
+                    hora: '08:25-08:30',
+                    pomo: '⏸️',
+                    isPausa: true,
+                    conteudo: [
+                        'Pausa: Levantar, beber água, alongar.',
+                        'Pausa: Levantar, beber água, alongar.',
+                        'Pausa: Levantar, beber água, alongar.',
+                        'Pausa: Levantar, beber água, alongar.',
+                        'Pausa: Levantar, beber água, alongar.'
+                    ]
+                },
+                // P2
+                {
+                    hora: '08:30-08:55',
+                    pomo: 'P2',
+                    isPausa: false,
+                    conteudo: [
+                        '<span class="materia">Trabalho/Energia + Eletricidade</span><span class="detalhe">5 questões de conservação e Ohm.</span>',
+                        '<span class="materia">Repertórios Socioculturais</span><span class="detalhe">3 repertórios para 2 temas (ex: desperdício).</span>',
+                        '<span class="materia">Razão/Proporção + Financeira</span><span class="detalhe">Juros simples/compostos e regra de 3.</span>',
+                        '<span class="materia">Era Vargas + Ditadura</span><span class="detalhe">Populismo vs. Atos Institucionais (AI-5).</span>',
+                        '<span class="materia">Genética + Citologia</span><span class="detalhe">Leis de Mendel, mitose/meiose.</span>'
+                    ]
+                },
+                // Pausa Golf
+                {
+                    hora: '08:55-09:10',
+                    pomo: '⛳',
+                    isPausa: true,
+                    conteudo: [
+                        'Pausa Golf: Intervalo ocular e postural (10 min).',
+                        'Pausa Golf: Intervalo ocular e postural (10 min).',
+                        'Pausa Golf: Intervalo ocular e postural (10 min).',
+                        'Pausa Golf: Intervalo ocular e postural (10 min).',
+                        'Pausa Golf: Intervalo ocular e postural (10 min).'
+                    ]
+                },
+                // P3
+                {
+                    hora: '09:10-09:35',
+                    pomo: 'P3',
+                    isPausa: false,
+                    conteudo: [
+                        '<span class="materia">Ondulatória + Termoquímica</span><span class="detalhe">Ressonância, eco, calorimetria.</span>',
+                        '<span class="materia">Interpretação de Texto</span><span class="detalhe">10 questões (foco no comando).</span>',
+                        '<span class="materia">Estatística/Probabilidade</span><span class="detalhe">Média, mediana, moda e análise combinatória.</span>',
+                        '<span class="materia">Revolução Industrial / Guerras</span><span class="detalhe">Crise de 1929 e Guerra Fria.</span>',
+                        '<span class="materia">Fisiologia + Vacinas</span><span class="detalhe">Imunológico, digestório e ciclos virais.</span>'
+                    ]
+                },
+                // Pausa Longa
+                {
+                    hora: '09:35-09:50',
+                    pomo: '⏸️⏸️',
+                    isPausa: true,
+                    conteudo: [
+                        'Pausa Longa: Comer fruta, olhar horizonte (descanso cognitivo).',
+                        'Pausa Longa: Comer fruta, olhar horizonte (descanso cognitivo).',
+                        'Pausa Longa: Comer fruta, olhar horizonte (descanso cognitivo).',
+                        'Pausa Longa: Comer fruta, olhar horizonte (descanso cognitivo).',
+                        'Pausa Longa: Comer fruta, olhar horizonte (descanso cognitivo).'
+                    ]
+                },
+                // P4
+                {
+                    hora: '09:50-10:15',
+                    pomo: 'P4',
+                    isPausa: false,
+                    conteudo: [
+                        '<span class="materia">Estequiometria + Orgânica</span><span class="detalhe">Cálculo de mols e funções oxigenadas.</span>',
+                        '<span class="materia">Figuras de Linguagem</span><span class="detalhe">Metáfora/ironia no Modernismo.</span>',
+                        '<span class="materia">Progressões (PA/PG)</span><span class="detalhe">Soma dos termos, áreas e volumes.</span>',
+                        '<span class="materia">Globalização + Geopolítica</span><span class="detalhe">Blocos econômicos e conflitos.</span>',
+                        '<span class="materia">Revisão Turbo (Fís/Quim)</span><span class="detalhe">Refazer 5 questões erradas da Segunda.</span>'
+                    ]
+                },
+                // Pausa curta
+                {
+                    hora: '10:15-10:20',
+                    pomo: '⏸️',
+                    isPausa: true,
+                    conteudo: [
+                        'Pausa: Hidratação e respiração profunda.',
+                        'Pausa: Hidratação e respiração profunda.',
+                        'Pausa: Hidratação e respiração profunda.',
+                        'Pausa: Hidratação e respiração profunda.',
+                        'Pausa: Hidratação e respiração profunda.'
+                    ]
+                },
+                // P5
+                {
+                    hora: '10:20-10:45',
+                    pomo: 'P5',
+                    isPausa: false,
+                    conteudo: [
+                        '<span class="materia">Termo/Eletroquímica</span><span class="detalhe">5 questões: entalpia, pilhas (ddp).</span>',
+                        '<span class="materia">Arte (Vanguardas)</span><span class="detalhe">Dadaísmo, Surrealismo, Patrimônio.</span>',
+                        '<span class="materia">Treino de Gráficos</span><span class="detalhe">10 questões de gráficos/tabelas (mais cai!).</span>',
+                        '<span class="materia">Meio Ambiente + Agrária</span><span class="detalhe">Biomas (Amazônia), impactos.</span>',
+                        '<span class="materia">Simulado Misto (Natureza)</span><span class="detalhe">5 Biologia + 5 Química.</span>'
+                    ]
+                }
+            ];
+
+            // =========================================================
+            // 2. REFERÊNCIAS DOM
+            // =========================================================
+            const tbody = document.getElementById('tableBody');
+            const totalSpan = document.getElementById('totalTasks');
+            const doneSpan = document.getElementById('doneTasks');
+            const percentSpan = document.getElementById('percentTasks');
+            const progressBar = document.getElementById('progressBar');
+            const STORAGE_KEY = 'enem_progress_2026_v2';
+
+            // =========================================================
+            // 3. RENDERIZAR TABELA
+            // =========================================================
+            function renderTable() {
+                tbody.innerHTML = '';
+                scheduleData.forEach((row, idx) => {
+                    const tr = document.createElement('tr');
+                    if (row.isPausa) {
+                        tr.classList.add('pausa-row');
+                    }
+
+                    // Coluna Hora + Checkbox
+                    const tdHora = document.createElement('td');
+                    tdHora.className = 'col-hora';
+                    const checkId = `task-${idx}`;
+                    tdHora.innerHTML = `
+                            <div>${row.hora}</div>
+                            <div class="check-wrap">
+                                <input type="checkbox" class="task-check" id="${checkId}" data-index="${idx}">
+                                <label for="${checkId}" style="cursor:pointer;font-size:10px;color:#94A3B8;">feito</label>
+                            </div>
+                        `;
+                    tr.appendChild(tdHora);
+
+                    // Coluna Pomodoro
+                    const tdPomo = document.createElement('td');
+                    tdPomo.className = 'col-pomodoro';
+                    tdPomo.innerHTML = `<span class="badge">${row.pomo}</span>`;
+                    tr.appendChild(tdPomo);
+
+                    // Colunas dos dias (5)
+                    const dayClasses = ['dia-segunda', 'dia-terca', 'dia-quarta', 'dia-quinta', 'dia-sexta'];
+                    for (let d = 0; d < 5; d++) {
+                        const td = document.createElement('td');
+                        td.className = dayClasses[d];
+                        if (row.isPausa) {
+                            td.innerHTML = `<div class="task-content pausa-text">${row.conteudo[d]}</div>`;
+                        } else {
+                            td.innerHTML = `<div class="task-content">${row.conteudo[d]}</div>`;
+                        }
+                        tr.appendChild(td);
+                    }
+
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // =========================================================
+            // 4. PROGRESSO (LOCAL STORAGE + ATUALIZAÇÕES)
+            // =========================================================
+            function getCheckboxes() {
+                return document.querySelectorAll('.task-check');
+            }
+
+            function updateStats() {
+                const checks = getCheckboxes();
+                const total = checks.length;
+                const done = document.querySelectorAll('.task-check:checked').length;
+                const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+                totalSpan.textContent = total;
+                doneSpan.textContent = done;
+                percentSpan.textContent = percent + '%';
+                progressBar.style.width = percent + '%';
+
+                // Salva automaticamente sempre que atualiza as estatísticas
+                saveProgress();
+            }
+
+            function saveProgress() {
+                const checkedIds = [];
+                document.querySelectorAll('.task-check:checked').forEach(cb => {
+                    checkedIds.push(cb.id);
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedIds));
+            }
+
+            function loadProgress() {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    try {
+                        const checkedIds = JSON.parse(saved);
+                        document.querySelectorAll('.task-check').forEach(cb => {
+                            if (checkedIds.includes(cb.id)) {
+                                cb.checked = true;
+                                applyCheckStyle(cb);
+                            }
+                        });
+                    } catch (e) {
+                        console.warn('Erro ao ler localStorage:', e);
+                    }
+                }
+                updateStats();
+            }
+
+            function applyCheckStyle(cb) {
+                const tr = cb.closest('tr');
+                if (!tr) return;
+                if (cb.checked) {
+                    tr.classList.add('task-checked');
+                } else {
+                    tr.classList.remove('task-checked');
+                }
+            }
+
+            // =========================================================
+            // 5. EVENTOS (DELEGAÇÃO)
+            // =========================================================
+            document.addEventListener('change', function(e) {
+                if (e.target.classList.contains('task-check')) {
+                    applyCheckStyle(e.target);
+                    updateStats(); // Atualiza barra, números e salva
+                }
+            });
+
+            // =========================================================
+            // 6. POMODORO TIMER (COM ALARME FUNCIONAL)
+            // =========================================================
+            let timerInterval = null;
+            let secondsLeft = 1500; // 25 min
+            let isRunning = false;
+            let audioCtx = null; // Reutiliza o contexto
+
+            const timerDisplay = document.getElementById('timerDisplay');
+            const startBtn = document.getElementById('pomoStart');
+            const pauseBtn = document.getElementById('pomoPause');
+            const resetBtn = document.getElementById('pomoReset');
+
+            function formatTime(sec) {
+                const m = Math.floor(sec / 60);
+                const s = sec % 60;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            function updateTimerDisplay() {
+                timerDisplay.textContent = formatTime(secondsLeft);
+                if (secondsLeft <= 60) {
+                    timerDisplay.classList.add('warning');
+                } else {
+                    timerDisplay.classList.remove('warning');
+                }
+            }
+
+            // --- ALARME ROBUSTO (SOM + VISUAL + NOTIFICAÇÃO) ---
+            function playAlarm() {
+                // 1. Tentar tocar som usando Web Audio API
+                try {
+                    // Se o contexto não existir ou estiver suspenso, criar/retomar
+                    if (!audioCtx) {
+                        audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+
+                    // Gerar bip duplo
+                    const osc1 = audioCtx.createOscillator();
+                    const gain1 = audioCtx.createGain();
+                    osc1.type = 'sine';
+                    osc1.frequency.value = 880;
+                    gain1.gain.value = 0.25;
+                    osc1.connect(gain1);
+                    gain1.connect(audioCtx.destination);
+                    osc1.start();
+                    setTimeout(() => {
+                        osc1.stop();
+                        // Segundo bip
+                        const osc2 = audioCtx.createOscillator();
+                        const gain2 = audioCtx.createGain();
+                        osc2.type = 'sine';
+                        osc2.frequency.value = 660;
+                        gain2.gain.value = 0.25;
+                        osc2.connect(gain2);
+                        gain2.connect(audioCtx.destination);
+                        osc2.start();
+                        setTimeout(() => osc2.stop(), 300);
+                    }, 300);
+                } catch (e) {
+                    console.warn('Alarme sonoro falhou, usando fallback visual.', e);
+                    // Fallback: alerta nativo (garantido)
+                    alert('⏰ TEMPO ESGOTADO! Faça uma pausa de 5 minutos.');
+                }
+
+                // 2. Notificação do sistema (se permitido)
+                if (Notification.permission === 'granted') {
+                    new Notification('⏰ Pomodoro Finalizado!', {
+                        body: 'Hora de fazer uma pausa de 5 minutos! 🧘',
+                        icon: '📚'
+                    });
+                } else if (Notification.permission === 'default') {
+                    Notification.requestPermission();
+                }
+
+                // 3. Flash vermelho na tela (feedback visual imediato)
+                document.body.style.transition = 'background 0.15s';
+                document.body.style.background = '#3A0A0A';
+                setTimeout(() => {
+                    document.body.style.background = '';
+                }, 500);
+            }
+
+            // --- CONTROLES DO TIMER ---
+            function stopTimer() {
+                clearInterval(timerInterval);
+                isRunning = false;
+            }
+
+            function startTimer() {
+                if (isRunning) return;
+                // Se o timer estiver em 0, resetar para 25:00 antes de iniciar
+                if (secondsLeft <= 0) {
+                    secondsLeft = 1500;
+                    updateTimerDisplay();
+                }
+                isRunning = true;
+                timerInterval = setInterval(() => {
+                    secondsLeft--;
+                    updateTimerDisplay();
+
+                    if (secondsLeft <= 0) {
+                        stopTimer();
+                        playAlarm();
+                        // Não resetamos automaticamente para o usuário decidir
+                    }
+                }, 1000);
+            }
+
+            function pauseTimer() {
+                stopTimer();
+            }
+
+            function resetTimer() {
+                stopTimer();
+                secondsLeft = 1500;
+                updateTimerDisplay();
+                timerDisplay.classList.remove('warning');
+                // Se o áudio estava tocando ou algo, não afeta
+            }
+
+            startBtn.addEventListener('click', function() {
+                // Garante que o AudioContext seja criado no clique do usuário
+                if (!audioCtx) {
+                    audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                startTimer();
+            });
+            pauseBtn.addEventListener('click', pauseTimer);
+            resetBtn.addEventListener('click', resetTimer);
+
+            // =========================================================
+            // 7. INICIALIZAÇÃO
+            // =========================================================
+            renderTable();
+            loadProgress();
+
+            // Pedir permissão de notificação (educado)
+            if (Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+
+            console.log('✅ Planilha ENEM 2026 carregada com sucesso!');
+            console.log('🎯 Clique nos checkboxes para marcar progresso (salvo automático).');
+            console.log('⏳ Use o cronômetro flutuante para o Pomodoro (alarme funcional!).');
+
+        })();
+    </script>
+
+</body>
+</html>
